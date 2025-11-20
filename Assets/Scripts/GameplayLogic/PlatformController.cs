@@ -12,6 +12,9 @@ namespace MiniIT.GameplayLogic {
         private Vector3 dragOffset;
         private bool isDragging = false;
 
+        private float previousPositionX;
+        public float HorizontalVelocity { get; private set; }
+
 
         #region Cached values
 
@@ -42,6 +45,8 @@ namespace MiniIT.GameplayLogic {
             Vector3 platformTransformPosition = platformTransform.position;
             defaultPositionY = platformTransformPosition.y;
             defaultPositionZ = platformTransformPosition.z;
+            previousPositionX = platformTransformPosition.x;
+
 
             ScreenManager.Subscribe(this);
         }
@@ -61,7 +66,10 @@ namespace MiniIT.GameplayLogic {
             if (!isDragging)
                 return;
 
-            platformTransform.position = ClampPositionToBounds(GetMouseWorldPosition() + dragOffset);
+            Vector3 newPosition = ClampPositionToBounds(GetMouseWorldPosition() + dragOffset);
+            platformTransform.position = newPosition;
+            HorizontalVelocity = newPosition.x - previousPositionX;
+            previousPositionX = newPosition.x;
         }
 
         public void OnMouseDown() {
@@ -71,6 +79,7 @@ namespace MiniIT.GameplayLogic {
 
         public void OnMouseUp() {
             isDragging = false;
+            HorizontalVelocity = 0;
         }
 
         public void OnMouseEnter() {
@@ -95,6 +104,10 @@ namespace MiniIT.GameplayLogic {
             screenLeftBound = bottomLeftCorner.x;
             screenRightBound = screenLeftBound + width;
             Debug.Log($"Bounds set: {screenLeftBound}, {screenRightBound}");
+        }
+
+        public float GetOffset(Vector3 ballTransformPosition) {
+            return ballTransformPosition.x - platformTransform.position.x;
         }
     }
 }
