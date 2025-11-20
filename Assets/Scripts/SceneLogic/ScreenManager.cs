@@ -11,10 +11,13 @@ namespace MiniIT.SceneLogic {
         public float ScreenWidth => screenWidth;
         public float ScreenHeight => screenHeight;
 
+        public Vector3 ScreenBottomLeft => screenBottomLeft;
+
         public static ScreenManager Instance = null;
-
-
+        
         private static event Action<Vector3, float, float> OnWorldBoundsSet;
+        
+        public static bool Initialized { get; private set; }
 
         private void Awake() {
             if (Instance != null) {
@@ -26,7 +29,10 @@ namespace MiniIT.SceneLogic {
             DontDestroyOnLoad(this);
 
             CalculateWorldBounds();
+            Initialized = true;
         }
+
+        
 
         /// <summary>Projecting screen bounds to world </summary>
         private void CalculateWorldBounds() {
