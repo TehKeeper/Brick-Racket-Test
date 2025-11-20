@@ -1,26 +1,29 @@
+using System;
 using MiniIT.SceneLogic;
 using UnityEngine;
-using UnityEngine.EventSystems;
 
 namespace MiniIT.GameplayLogic {
     [RequireComponent(typeof(SpriteRenderer), typeof(BoxCollider2D))]
-    public class PlatformController : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler, ISetBounds {
+    public class PlatformController : MonoBehaviour, ISetBounds {
         [SerializeField] private Camera mainCamera;
 
-        private SpriteRenderer spriteRenderer;
+        private SpriteRenderer spriteRenderer = null;
 
         private Vector3 dragOffset;
-        private bool isDragging;
+        private bool isDragging = false;
 
 
         #region Cached values
 
-        private float screenLeftBound;
-        private float screenRightBound;
-        private float platformHalfWidth;
+        private float screenLeftBound = 0;
+        private float screenRightBound = 0;
+        private float platformHalfWidth = 0;
 
         /// <summary>Cached transform </summary>
-        private Transform platformTransform;
+        private Transform platformTransform = null;
+
+        private float defaultPositionY = 0;
+        private float defaultPositionZ = 0;
 
         #endregion
 
@@ -36,6 +39,10 @@ namespace MiniIT.GameplayLogic {
             //Caching transform because transform actually is a GetComponent<Transform> method.
             platformTransform = transform;
 
+            Vector3 platformTransformPosition = platformTransform.position;
+            defaultPositionY = platformTransformPosition.y;
+            defaultPositionZ = platformTransformPosition.z;
+
             ScreenManager.Subscribe(this);
         }
 
@@ -50,30 +57,29 @@ namespace MiniIT.GameplayLogic {
             return true;
         }
 
-        public void OnBeginDrag(PointerEventData eventData) {
-            Debug.Log("Begin Drag");
-            isDragging = true;
-
-            dragOffset = transform.position - MousePosition(eventData);
-        }
-
-        public void OnDrag(PointerEventData eventData) {
+        private void Update() {
             if (!isDragging)
                 return;
 
-            Vector3 newPosition = ClampPositionToBounds(MousePosition(eventData) + dragOffset);
-
-            Vector3 platformPosition = platformTransform.position;
-            platformTransform.position = new Vector3(newPosition.x, transform.position.y, platformPosition.z);
+            platformTransform.position = ClampPositionToBounds(GetMouseWorldPosition() + dragOffset);
         }
 
-        public void OnEndDrag(PointerEventData eventData) {
+        public void OnMouseDown() {
+            isDragging = true;
+            dragOffset = platformTransform.position - GetMouseWorldPosition();
+        }
+
+        public void OnMouseUp() {
             isDragging = false;
         }
 
-        private Vector3 MousePosition(PointerEventData eventData) {
+        public void OnMouseEnter() {
+            Debug.Log("Log");
+        }
+
+        private Vector3 GetMouseWorldPosition() {
             return mainCamera.ScreenToWorldPoint(
-                new Vector3(eventData.position.x, eventData.position.y, mainCamera.nearClipPlane)
+                new Vector3(Input.mousePosition.x, Input.mousePosition.y, mainCamera.nearClipPlane)
             );
         }
 
@@ -82,7 +88,7 @@ namespace MiniIT.GameplayLogic {
                 screenRightBound - platformHalfWidth
             );
 
-            return new Vector3(clampedX, position.y, position.z);
+            return new Vector3(clampedX, defaultPositionY, position.z);
         }
 
         public void SetWorldBounds(Vector3 bottomLeftCorner, float width, float height) {
