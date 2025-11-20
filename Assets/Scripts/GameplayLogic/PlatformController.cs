@@ -86,8 +86,9 @@ namespace MiniIT.GameplayLogic {
         }
 
         public void SetWorldBounds(Vector3 bottomLeftCorner, float width, float height) {
-            screenLeftBound = ScreenManager.Instance.ScreenBottomLeft.x;
-            screenRightBound = screenLeftBound + ScreenManager.Instance.ScreenWidth;
+            screenLeftBound = bottomLeftCorner.x;
+            screenRightBound = screenLeftBound + width;
+            Debug.Log($"Bounds set: {screenLeftBound}, {screenRightBound}");
         }
     }
 }
