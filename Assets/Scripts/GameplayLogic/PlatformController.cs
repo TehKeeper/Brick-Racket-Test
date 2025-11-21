@@ -6,6 +6,7 @@ namespace MiniIT.GameplayLogic {
     [RequireComponent(typeof(SpriteRenderer), typeof(BoxCollider2D))]
     public class PlatformController : MonoBehaviour, ISetBounds {
         [SerializeField] private Camera mainCamera;
+        [SerializeField] private Vector2 platformDimensions = new Vector2(1f,0.25f);
 
         private SpriteRenderer spriteRenderer = null;
 
@@ -23,7 +24,9 @@ namespace MiniIT.GameplayLogic {
         private float platformHalfWidth = 0;
 
         /// <summary>Cached transform </summary>
-        private Transform platformTransform = null;
+        public Transform PlatformTransform { get; private set; }
+
+        public Vector2 Dimensions => platformDimensions;
 
         private float defaultPositionY = 0;
         private float defaultPositionZ = 0;
@@ -40,9 +43,9 @@ namespace MiniIT.GameplayLogic {
             platformHalfWidth = spriteRenderer.bounds.size.x / 2f;
 
             //Caching transform because transform actually is a GetComponent<Transform> method.
-            platformTransform = transform;
+            PlatformTransform = transform;
 
-            Vector3 platformTransformPosition = platformTransform.position;
+            Vector3 platformTransformPosition = PlatformTransform.position;
             defaultPositionY = platformTransformPosition.y;
             defaultPositionZ = platformTransformPosition.z;
             previousPositionX = platformTransformPosition.x;
@@ -67,14 +70,14 @@ namespace MiniIT.GameplayLogic {
                 return;
 
             Vector3 newPosition = ClampPositionToBounds(GetMouseWorldPosition() + dragOffset);
-            platformTransform.position = newPosition;
+            PlatformTransform.position = newPosition;
             HorizontalVelocity = newPosition.x - previousPositionX;
             previousPositionX = newPosition.x;
         }
 
         public void OnMouseDown() {
             isDragging = true;
-            dragOffset = platformTransform.position - GetMouseWorldPosition();
+            dragOffset = PlatformTransform.position - GetMouseWorldPosition();
         }
 
         public void OnMouseUp() {
@@ -97,7 +100,7 @@ namespace MiniIT.GameplayLogic {
                 screenRightBound - platformHalfWidth
             );
 
-            return new Vector3(clampedX, defaultPositionY, position.z);
+            return new Vector3(clampedX, defaultPositionY, defaultPositionZ);
         }
 
         public void SetWorldBounds(Vector3 bottomLeftCorner, float width, float height) {
@@ -107,7 +110,7 @@ namespace MiniIT.GameplayLogic {
         }
 
         public float GetOffset(Vector3 ballTransformPosition) {
-            return ballTransformPosition.x - platformTransform.position.x;
+            return ballTransformPosition.x - PlatformTransform.position.x;
         }
     }
 }

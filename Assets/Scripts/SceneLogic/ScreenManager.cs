@@ -13,7 +13,7 @@ namespace MiniIT.SceneLogic {
 
         public Vector3 ScreenBottomLeft => screenBottomLeft;
 
-        public static ScreenManager Instance = null;
+        public static ScreenManager Instance { get; private set; }
         
         private static event Action<Vector3, float, float> OnWorldBoundsSet;
         
