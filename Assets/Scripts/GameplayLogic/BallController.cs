@@ -67,9 +67,10 @@ namespace MiniIT.GameplayLogic {
         /// <param name="newPosition">New position root</param>
         /// <param name="vOffset">Vertical offset</param>
         public void SetPosition(Vector3 newPosition, float vOffset) {
-            if(initialized) {
+            if (initialized) {
                 rigidBody.Sleep();
             }
+
             BallTransform.position = newPosition + Vector3.up * (vOffset + Radius);
             if (initialized) {
                 rigidBody.velocity = Vector2.zero;
@@ -83,7 +84,7 @@ namespace MiniIT.GameplayLogic {
         public void ApplyForce(Vector2 direction, float force = -1) {
             if (rigidBody.isKinematic)
                 rigidBody.isKinematic = false;
-            
+
             rigidBody.AddForce(direction * (force < 0 ? testForce : force));
         }
     }
