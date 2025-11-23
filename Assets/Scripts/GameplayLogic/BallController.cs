@@ -8,6 +8,8 @@ namespace MiniIT.GameplayLogic {
         private Transform ballTransform = null;
         private Rigidbody2D rigidBody = null;
         private Rigidbody2D RigidBody => rigidBody ??= GetComponent<Rigidbody2D>();
+        private GameObject ballGameObject = null;
+        private GameObject BallGameObject => ballGameObject ??= gameObject;
 
         [SerializeField] private float testForce = 200;
         [SerializeField] private float horForce = 200;
@@ -63,6 +65,12 @@ namespace MiniIT.GameplayLogic {
             }
         }
 
+        private void OnTriggerEnter2D(Collider2D col) {
+            if (col.gameObject.CompareTag("DeathZone")) {
+                GameplayManager.Instance.RemoveBall(this);
+            }
+        }
+
         /// <summary>Puts ball to a new position </summary>
         /// <param name="newPosition">New position root</param>
         /// <param name="vOffset">Vertical offset</param>
@@ -90,6 +98,14 @@ namespace MiniIT.GameplayLogic {
 
         public void SetKinematic(bool b) {
             RigidBody.isKinematic = b;
+        }
+
+        public void Enable(bool b) {
+            BallGameObject.SetActive(b);
+        }
+
+        public void DestroyBall() {
+            Destroy(BallGameObject);
         }
     }
 }

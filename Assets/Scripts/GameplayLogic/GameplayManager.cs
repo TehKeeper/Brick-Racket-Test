@@ -13,11 +13,14 @@ namespace MiniIT.GameplayLogic {
         [SerializeField] private PlatformController platform;
         [SerializeField] private UISlider inclineSlider;
         [SerializeField] private BrickRootGrid brickRootGrid;
-        
+
         private float inclination;
         private GameObject sliderGameObject;
         private bool isPaused = true;
-        private int bricksCurrent = 0;
+        private int currentBrickCount = 0;
+        private int currentBallCount;
+        private static event Action OnGameLost = delegate { Debug.Log("You lose!"); };
+        private static event Action OnGameWon = delegate { Debug.Log("You won!"); };
 
 
         public static event Action<bool> OnPaused;
@@ -36,8 +39,9 @@ namespace MiniIT.GameplayLogic {
         }
 
         private void NewGame() {
+            currentBallCount = 1;
             ResetPlayground();
-            brickRootGrid.PlaceBricks(BrickDestroyed);
+            currentBrickCount = brickRootGrid.PlaceBricks(BrickDestroyed);
         }
 
         private void Update() {
@@ -45,11 +49,13 @@ namespace MiniIT.GameplayLogic {
                 ResetPlayground();
             }
         }
-        
+
+        /// <summary>Changes inclination of ball during first launch</summary>
         public void ChangeInclination(float incline) {
             inclination = incline;
         }
 
+        /// <summary>Launches ball. Used by incline slider on pointer up </summary>
         public void LaunchBall() {
             ball.ApplyForce(GetDirectionFromIncline(inclination));
             inclineSlider.SetValueWithoutNotify(0.5f);
@@ -69,15 +75,15 @@ namespace MiniIT.GameplayLogic {
             return new Vector2(Mathf.Cos(Mathf.Deg2Rad * degrees), Mathf.Sin(Mathf.Deg2Rad * degrees));
         }
 
-        
-
 
         private void ResetPlayground() {
+            Pause(true);
             sliderGameObject.SetActive(true);
             platform.ResetPosition();
-            
+
             ball.SetKinematic(true);
             ball.SetPosition(platform.PlatformTransform.position, platform.Dimensions.y);
+            ball.Enable(true);
         }
 
         public static void Subscribe(IPaused observer) {
@@ -88,9 +94,33 @@ namespace MiniIT.GameplayLogic {
         public static void Unsubscribe(IPaused observer) {
             OnPaused -= observer.Pause;
         }
-        
-        public void BrickDestroyed() {
-            bricksCurrent--;
+
+        private void BrickDestroyed() {
+            currentBrickCount--;
+            if (currentBrickCount > 0) {
+                return;
+            }
+            
+            OnGameWon?.Invoke();
+            Pause(true);
+            ball.Enable(false);
+        }
+
+        public void RemoveBall(BallController ballController) {
+            
+            
+            currentBallCount--;
+            if (currentBallCount > 0) {
+                ballController.DestroyBall();
+                
+                return;
+            }
+
+            ball = ballController;
+            ball.Enable(false);
+            ball.SetKinematic(true);
+
+            OnGameLost?.Invoke();
             
         }
     }

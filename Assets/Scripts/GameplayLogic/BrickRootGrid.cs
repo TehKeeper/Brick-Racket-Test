@@ -33,7 +33,7 @@ namespace GameplayLogic {
             }
         }
         
-        public void PlaceBricks(Action onBrickDestroyed) {
+        public int PlaceBricks(Action onBrickDestroyed) {
             ClearGrid();
 
             float posX = 0;
@@ -50,8 +50,8 @@ namespace GameplayLogic {
                     brick.SetOnHit(onBrickDestroyed);
                 }
             }
-            
-            
+
+            return gridSizeX * gridSizeY;
         }
 
         private void ClearGrid() {

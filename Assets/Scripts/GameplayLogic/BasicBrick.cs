@@ -1,7 +1,7 @@
 ﻿using System;
 using UnityEngine;
 
-namespace GameplayLogic {
+namespace MiniIT.GameplayLogic {
     public class BasicBrick : MonoBehaviour {
         private Action onHitHandler;
 
