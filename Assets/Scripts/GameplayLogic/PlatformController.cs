@@ -1,12 +1,11 @@
-using System;
 using MiniIT.SceneLogic;
 using UnityEngine;
 
 namespace MiniIT.GameplayLogic {
     [RequireComponent(typeof(SpriteRenderer), typeof(BoxCollider2D))]
-    public class PlatformController : MonoBehaviour, ISetBounds {
+    public class PlatformController : MonoBehaviour, ISetBounds, IPaused {
         [SerializeField] private Camera mainCamera;
-        [SerializeField] private Vector2 platformDimensions = new Vector2(1f,0.25f);
+        [SerializeField] private Vector2 platformDimensions = new Vector2(1f, 0.25f);
 
         private SpriteRenderer spriteRenderer = null;
 
@@ -16,6 +15,8 @@ namespace MiniIT.GameplayLogic {
         private float previousPositionX;
         public float HorizontalVelocity { get; private set; }
 
+        private bool controlsLocked = true;
+
 
         #region Cached values
 
@@ -24,7 +25,9 @@ namespace MiniIT.GameplayLogic {
         private float platformHalfWidth = 0;
 
         /// <summary>Cached transform </summary>
-        public Transform PlatformTransform { get; private set; }
+        public Transform PlatformTransform => platformTransform ??= transform;
+        //Caching transform because transform actually is a GetComponent<Transform> method.
+        private Transform platformTransform = null;
 
         public Vector2 Dimensions => platformDimensions;
 
@@ -42,8 +45,8 @@ namespace MiniIT.GameplayLogic {
             spriteRenderer = GetComponent<SpriteRenderer>();
             platformHalfWidth = spriteRenderer.bounds.size.x / 2f;
 
-            //Caching transform because transform actually is a GetComponent<Transform> method.
-            PlatformTransform = transform;
+           
+           
 
             Vector3 platformTransformPosition = PlatformTransform.position;
             defaultPositionY = platformTransformPosition.y;
@@ -52,6 +55,7 @@ namespace MiniIT.GameplayLogic {
 
 
             ScreenManager.Subscribe(this);
+            GameplayManager.Subscribe(this);
         }
 
         /// <summary> Checks if variables is set in inspector</summary>
@@ -76,17 +80,19 @@ namespace MiniIT.GameplayLogic {
         }
 
         public void OnMouseDown() {
+            if (controlsLocked)
+                return;
+
             isDragging = true;
             dragOffset = PlatformTransform.position - GetMouseWorldPosition();
         }
 
         public void OnMouseUp() {
+            if (!isDragging)
+                return;
+
             isDragging = false;
             HorizontalVelocity = 0;
-        }
-
-        public void OnMouseEnter() {
-            Debug.Log("Log");
         }
 
         private Vector3 GetMouseWorldPosition() {
@@ -111,6 +117,16 @@ namespace MiniIT.GameplayLogic {
 
         public float GetOffset(Vector3 ballTransformPosition) {
             return ballTransformPosition.x - PlatformTransform.position.x;
+        }
+
+        public void Pause(bool b) {
+            controlsLocked = b;
+            Debug.Log($"Controls locked: {b}");
+        }
+
+        private void OnDisable() {
+            ScreenManager.Unsubscribe(this);
+            GameplayManager.Unsubscribe(this);
         }
     }
 }

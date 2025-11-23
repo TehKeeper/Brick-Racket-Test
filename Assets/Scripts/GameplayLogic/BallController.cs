@@ -4,6 +4,7 @@ using UnityEngine;
 namespace MiniIT.GameplayLogic {
     [RequireComponent(typeof(Rigidbody2D))]
     public class BallController : MonoBehaviour {
+        private Transform BallTransform => ballTransform ??= transform;
         private Transform ballTransform = null;
         private Rigidbody2D rigidBody = null;
 
@@ -22,6 +23,7 @@ namespace MiniIT.GameplayLogic {
 
         private Vector3 defaultPosition;
         private float velocityLimitSquared = 1;
+        private bool initialized = false;
 
         private void Awake() {
             ballTransform = transform;
@@ -29,6 +31,8 @@ namespace MiniIT.GameplayLogic {
 
             velocityLimitSquared = velocityLimit * velocityLimit;
             defaultPosition = ballTransform.position;
+
+            initialized = true;
         }
 
 
@@ -63,16 +67,23 @@ namespace MiniIT.GameplayLogic {
         /// <param name="newPosition">New position root</param>
         /// <param name="vOffset">Vertical offset</param>
         public void SetPosition(Vector3 newPosition, float vOffset) {
-            rigidBody.Sleep();
-            ballTransform.position = newPosition + Vector3.up * (vOffset + Radius);
-            rigidBody.velocity = Vector2.zero;
-            rigidBody.WakeUp();
+            if(initialized) {
+                rigidBody.Sleep();
+            }
+            BallTransform.position = newPosition + Vector3.up * (vOffset + Radius);
+            if (initialized) {
+                rigidBody.velocity = Vector2.zero;
+                rigidBody.WakeUp();
+            }
         }
 
         /// <summary>Pushes ball towards direction </summary>
         /// <param name="direction">Normalized direction vector</param>
         /// <param name="force">Optional force. If not specified default force is used</param>
         public void ApplyForce(Vector2 direction, float force = -1) {
+            if (rigidBody.isKinematic)
+                rigidBody.isKinematic = false;
+            
             rigidBody.AddForce(direction * (force < 0 ? testForce : force));
         }
     }

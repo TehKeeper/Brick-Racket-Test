@@ -10,7 +10,6 @@ namespace MiniIT.SceneLogic {
 
         public float ScreenWidth => screenWidth;
         public float ScreenHeight => screenHeight;
-
         public Vector3 ScreenBottomLeft => screenBottomLeft;
 
         public static ScreenManager Instance { get; private set; }
@@ -31,9 +30,7 @@ namespace MiniIT.SceneLogic {
             CalculateWorldBounds();
             Initialized = true;
         }
-
         
-
         /// <summary>Projecting screen bounds to world </summary>
         private void CalculateWorldBounds() {
             screenBottomLeft = mainCamera.ScreenToWorldPoint(new Vector3(0, 0, mainCamera.nearClipPlane));
