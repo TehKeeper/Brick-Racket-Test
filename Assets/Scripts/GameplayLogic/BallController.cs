@@ -7,6 +7,7 @@ namespace MiniIT.GameplayLogic {
         private Transform BallTransform => ballTransform ??= transform;
         private Transform ballTransform = null;
         private Rigidbody2D rigidBody = null;
+        private Rigidbody2D RigidBody => rigidBody ??= GetComponent<Rigidbody2D>();
 
         [SerializeField] private float testForce = 200;
         [SerializeField] private float horForce = 200;
@@ -43,23 +44,22 @@ namespace MiniIT.GameplayLogic {
 
         [ContextMenu("Reset Ball")]
         public void ResetBall() {
-            rigidBody.Sleep();
+            RigidBody.Sleep();
             ballTransform.position = defaultPosition;
-            rigidBody.velocity = Vector2.zero;
-            rigidBody.WakeUp();
+            RigidBody.velocity = Vector2.zero;
+            RigidBody.WakeUp();
         }
 
         private void OnCollisionEnter2D(Collision2D collision) {
             if (collision.gameObject.CompareTag("Player")) {
-                //float rigidbodyVelocity = platform.HorizontalVelocity;
-                float sqrVelocity = rigidBody.velocity.sqrMagnitude;
+                float sqrVelocity = RigidBody.velocity.sqrMagnitude;
                 velocityTime = Mathf.Min(1, sqrVelocity / velocityLimitSquared);
                 Vector2 platformRigidbodyVelocity =
                     new Vector2(
                         (platform.HorizontalVelocity + platform.GetOffset(ballTransform.position)) *
                         Mathf.Lerp(horForce, horForce * 0.05f, velocityTime),
                         Mathf.Lerp(vertForce, vertForce * 0.05f, velocityTime));
-                rigidBody.AddForce(platformRigidbodyVelocity);
+                RigidBody.AddForce(platformRigidbodyVelocity);
             }
         }
 
@@ -68,13 +68,13 @@ namespace MiniIT.GameplayLogic {
         /// <param name="vOffset">Vertical offset</param>
         public void SetPosition(Vector3 newPosition, float vOffset) {
             if (initialized) {
-                rigidBody.Sleep();
+                RigidBody.Sleep();
             }
 
             BallTransform.position = newPosition + Vector3.up * (vOffset + Radius);
             if (initialized) {
-                rigidBody.velocity = Vector2.zero;
-                rigidBody.WakeUp();
+                RigidBody.velocity = Vector2.zero;
+                RigidBody.WakeUp();
             }
         }
 
@@ -82,10 +82,14 @@ namespace MiniIT.GameplayLogic {
         /// <param name="direction">Normalized direction vector</param>
         /// <param name="force">Optional force. If not specified default force is used</param>
         public void ApplyForce(Vector2 direction, float force = -1) {
-            if (rigidBody.isKinematic)
-                rigidBody.isKinematic = false;
+            if (RigidBody.isKinematic)
+                RigidBody.isKinematic = false;
 
-            rigidBody.AddForce(direction * (force < 0 ? testForce : force));
+            RigidBody.AddForce(direction * (force < 0 ? testForce : force));
+        }
+
+        public void SetKinematic(bool b) {
+            RigidBody.isKinematic = b;
         }
     }
 }

@@ -26,13 +26,14 @@ namespace MiniIT.GameplayLogic {
 
         /// <summary>Cached transform </summary>
         public Transform PlatformTransform => platformTransform ??= transform;
+
         //Caching transform because transform actually is a GetComponent<Transform> method.
         private Transform platformTransform = null;
 
         public Vector2 Dimensions => platformDimensions;
 
-        private float defaultPositionY = 0;
-        private float defaultPositionZ = 0;
+        private Vector3 defaultPosition;
+        private bool initialized = false;
 
         #endregion
 
@@ -45,17 +46,15 @@ namespace MiniIT.GameplayLogic {
             spriteRenderer = GetComponent<SpriteRenderer>();
             platformHalfWidth = spriteRenderer.bounds.size.x / 2f;
 
-           
-           
 
-            Vector3 platformTransformPosition = PlatformTransform.position;
-            defaultPositionY = platformTransformPosition.y;
-            defaultPositionZ = platformTransformPosition.z;
-            previousPositionX = platformTransformPosition.x;
+            defaultPosition = PlatformTransform.position;
+            previousPositionX = defaultPosition.x;
 
 
             ScreenManager.Subscribe(this);
             GameplayManager.Subscribe(this);
+
+            initialized = true;
         }
 
         /// <summary> Checks if variables is set in inspector</summary>
@@ -106,7 +105,7 @@ namespace MiniIT.GameplayLogic {
                 screenRightBound - platformHalfWidth
             );
 
-            return new Vector3(clampedX, defaultPositionY, defaultPositionZ);
+            return new Vector3(clampedX, defaultPosition.y, defaultPosition.z);
         }
 
         public void SetWorldBounds(Vector3 bottomLeftCorner, float width, float height) {
@@ -127,6 +126,14 @@ namespace MiniIT.GameplayLogic {
         private void OnDisable() {
             ScreenManager.Unsubscribe(this);
             GameplayManager.Unsubscribe(this);
+        }
+
+        public void ResetPosition() {
+            if (!initialized) {
+                return;
+            }
+            
+            PlatformTransform.position = defaultPosition;
         }
     }
 }

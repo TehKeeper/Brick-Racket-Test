@@ -1,5 +1,6 @@
 ﻿using System;
 using Doozy.Runtime.UIManager.Components;
+using GameplayLogic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -11,9 +12,13 @@ namespace MiniIT.GameplayLogic {
         [SerializeField] private BallController ball;
         [SerializeField] private PlatformController platform;
         [SerializeField] private UISlider inclineSlider;
+        [SerializeField] private BrickRootGrid brickRootGrid;
+        
         private float inclination;
         private GameObject sliderGameObject;
         private bool isPaused = true;
+        private int bricksCurrent = 0;
+
 
         public static event Action<bool> OnPaused;
 
@@ -27,12 +32,17 @@ namespace MiniIT.GameplayLogic {
             DontDestroyOnLoad(gameObject);
 
             sliderGameObject = inclineSlider.gameObject;
-            ResetBall();
+            NewGame();
+        }
+
+        private void NewGame() {
+            ResetPlayground();
+            brickRootGrid.PlaceBricks(BrickDestroyed);
         }
 
         private void Update() {
             if (Input.GetKeyDown(KeyCode.Escape)) {
-                ResetBall();
+                ResetPlayground();
             }
         }
         
@@ -62,7 +72,11 @@ namespace MiniIT.GameplayLogic {
         
 
 
-        private void ResetBall() {
+        private void ResetPlayground() {
+            sliderGameObject.SetActive(true);
+            platform.ResetPosition();
+            
+            ball.SetKinematic(true);
             ball.SetPosition(platform.PlatformTransform.position, platform.Dimensions.y);
         }
 
@@ -73,6 +87,11 @@ namespace MiniIT.GameplayLogic {
 
         public static void Unsubscribe(IPaused observer) {
             OnPaused -= observer.Pause;
+        }
+        
+        public void BrickDestroyed() {
+            bricksCurrent--;
+            
         }
     }
 
