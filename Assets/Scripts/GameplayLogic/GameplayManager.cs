@@ -116,6 +116,7 @@ namespace MiniIT.GameplayLogic {
                 return;
             }
 
+            Pause(true);
             ball = ballController;
             ball.Enable(false);
             ball.SetKinematic(true);
