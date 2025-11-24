@@ -1,4 +1,5 @@
 ﻿using System;
+using ArrowheadInteractive.Sound;
 using UnityEngine;
 
 namespace MiniIT.GameplayLogic {
@@ -13,6 +14,9 @@ namespace MiniIT.GameplayLogic {
             if (col.transform.CompareTag("Ball")) {
                 onHitHandler?.Invoke();
                 onHitHandler = null;
+                
+                SoundManager.PlaySound(SysSoundKey.BrickPop);
+                
                 Destroy(gameObject);
             }
         }

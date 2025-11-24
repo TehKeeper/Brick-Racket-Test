@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 namespace ArrowheadInteractive.Sound {
-    public class SoundPlayer : SoundPlayerBase {
+    public class SystemSoundPlayer : SoundPlayerBase {
         private readonly List<AudioSource> _sources = new List<AudioSource>();
         private SoundStorageData[] _datas;
         private GameObject _go;

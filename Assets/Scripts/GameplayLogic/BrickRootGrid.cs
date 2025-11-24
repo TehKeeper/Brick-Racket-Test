@@ -10,30 +10,24 @@ namespace GameplayLogic {
 
         [SerializeField] private int gridSizeX = 4;
         [SerializeField] private int gridSizeY = 4;
-        
-        private Transform brickRoot;
+
+        private Transform brickRoot = null;
+        private Transform BrickRoot => brickRoot ??= transform;
         private Vector3 rootPostion;
+        private bool initialized;
 
         private void Awake() {
             brickRoot = transform;
-            rootPostion = brickRoot.position;
+            rootPostion = BrickRoot.position;
+
+            initialized = true;
         }
 
-        [ContextMenu("Test PlaceBricks")]
-        public void PlaceBricks() {
-            ClearGrid();
-
-            for (int x = 0; x < gridSizeX; x++) {
-                for (int y = 0; y < gridSizeY; y++) {
-                    brickRoot = transform;
-                    float posX = rootPostion.x + (x - (gridSizeX - 1) / 2f) * gridHorizontalDelta;
-                    float posY = rootPostion.y + (y - (gridSizeY - 1) / 2f) * gridVerticalDelta;
-                    Instantiate(_brickPrefab, new Vector3(posX, posY, rootPostion.z), Quaternion.identity, brickRoot);
-                }
-            }
-        }
-        
         public int PlaceBricks(Action onBrickDestroyed) {
+            if (!initialized) {
+                rootPostion = BrickRoot.position;
+            }
+
             ClearGrid();
 
             float posX = 0;
@@ -42,10 +36,10 @@ namespace GameplayLogic {
             BasicBrick brick;
             for (int x = 0; x < gridSizeX; x++) {
                 for (int y = 0; y < gridSizeY; y++) {
-                    brickRoot = transform;
                     posX = rootPostion.x + (x - (gridSizeX - 1) / 2f) * gridHorizontalDelta;
                     posY = rootPostion.y + (y - (gridSizeY - 1) / 2f) * gridVerticalDelta;
-                    brick = Instantiate(_brickPrefab, new Vector3(posX, posY, rootPostion.z), Quaternion.identity, brickRoot);
+                    brick = Instantiate(_brickPrefab, new Vector3(posX, posY, rootPostion.z), Quaternion.identity,
+                        BrickRoot);
 
                     brick.SetOnHit(onBrickDestroyed);
                 }
@@ -55,7 +49,7 @@ namespace GameplayLogic {
         }
 
         private void ClearGrid() {
-            foreach (Transform child in brickRoot) {
+            foreach (Transform child in BrickRoot) {
                 Destroy(child.gameObject);
             }
         }
