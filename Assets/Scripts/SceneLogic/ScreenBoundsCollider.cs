@@ -7,6 +7,8 @@ namespace MiniIT.SceneLogic {
         [SerializeField] private BoxCollider2D floor = null;
         [SerializeField] private BoxCollider2D wallLeft = null;
         [SerializeField] private BoxCollider2D wallRight = null;
+        [SerializeField] private BoxCollider2D cornerLeft = null;
+        [SerializeField] private BoxCollider2D cornerRight = null;
 
         [Range(0.1f, 2f)]
         [SerializeField] private float colliderThickness = 0.5f;
@@ -43,13 +45,13 @@ namespace MiniIT.SceneLogic {
                 return false;
             }
 
-            if(ScreenManager.Instance)
+            if (ScreenManager.Instance)
                 return true;
-            
+
             Debug.LogError("Screen manager is missing!");
             return false;
         }
-        
+
 
         /// <summary> Adjusts colliders to screen bounds </summary>
         public void SetWorldBounds(Vector3 bottomLeftCorner, float width, float height) {
@@ -64,6 +66,12 @@ namespace MiniIT.SceneLogic {
 
             wallRight.size = new Vector2(colliderThickness, height);
             wallRight.offset = new Vector2(width + bottomLeftCorner.x + colliderThickness / 2f, 0);
+
+            cornerLeft.size = new Vector2(colliderThickness*1.5f, height/5f);
+            cornerLeft.transform.position = new Vector3(bottomLeftCorner.x, height / 2f, 0);
+
+            cornerRight.size = new Vector2(colliderThickness*1.5f, height/5f);
+            cornerRight.transform.position = new Vector3(bottomLeftCorner.x + width, height / 2f, 0);
         }
 
         private void OnDisable() {

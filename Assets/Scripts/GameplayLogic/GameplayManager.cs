@@ -1,18 +1,20 @@
 ﻿using System;
 using Doozy.Runtime.UIManager.Components;
 using GameplayLogic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace MiniIT.GameplayLogic {
     public class GameplayManager : MonoBehaviour {
         public static GameplayManager Instance { get; private set; }
-        public bool BallLaunched { get; private set; }
 
         [SerializeField] private BallController ball;
         [SerializeField] private PlatformController platform;
         [SerializeField] private UISlider inclineSlider;
         [SerializeField] private BrickRootGrid brickRootGrid;
+
+        [SerializeField] private NoticeModule notice;
 
         private float inclination;
         private GameObject sliderGameObject;
@@ -36,9 +38,21 @@ namespace MiniIT.GameplayLogic {
 
             sliderGameObject = inclineSlider.gameObject;
             NewGame();
+            
+            OnGameLost += GameLost;
+            OnGameWon += GameWon;
         }
 
-        private void NewGame() {
+        private void GameWon() {
+            notice.Activate("You won!");
+        }
+
+        private void GameLost() {
+            notice.Activate("You lose!");
+        }
+
+        public void NewGame() {
+            notice.Deactivate();
             currentBallCount = 1;
             ResetPlayground();
             currentBrickCount = brickRootGrid.PlaceBricks(BrickDestroyed);
@@ -128,5 +142,20 @@ namespace MiniIT.GameplayLogic {
 
     public interface IPaused {
         public void Pause(bool b);
+    }
+
+    [Serializable]
+    public class NoticeModule  {
+        [SerializeField] private GameObject noticeRoot;
+        [SerializeField] private TMP_Text displayText;
+        
+        public void Activate(string message) {
+            displayText.text = message;
+            noticeRoot.SetActive(true);
+        }
+
+        public void Deactivate() {
+            noticeRoot.SetActive(false);
+        }
     }
 }

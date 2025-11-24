@@ -11,7 +11,7 @@ namespace MiniIT.GameplayLogic {
         private GameObject ballGameObject = null;
         private GameObject BallGameObject => ballGameObject ??= gameObject;
 
-        [SerializeField] private float testForce = 200;
+        [SerializeField] private float startForce = 200;
         [SerializeField] private float horForce = 200;
         [SerializeField] private float vertForce = 200;
         [SerializeField] private PlatformController platform;
@@ -22,7 +22,7 @@ namespace MiniIT.GameplayLogic {
         [Range(0.0001f, 10f)]
         [SerializeField] private float velocityLimit = 6;
 
-        [SerializeField] private float velocityTime; //todo make private after tests
+        private float velocityTime = 0; 
 
         private Vector3 defaultPosition;
         private float velocityLimitSquared = 1;
@@ -41,7 +41,7 @@ namespace MiniIT.GameplayLogic {
 
         [ContextMenu("Launch Ball")]
         public void LaunchBallTest() {
-            rigidBody.AddForce(Vector2.up * testForce);
+            rigidBody.AddForce(Vector2.up * startForce);
         }
 
         [ContextMenu("Reset Ball")]
@@ -93,7 +93,7 @@ namespace MiniIT.GameplayLogic {
             if (RigidBody.isKinematic)
                 RigidBody.isKinematic = false;
 
-            RigidBody.AddForce(direction * (force < 0 ? testForce : force));
+            RigidBody.AddForce(direction * (force < 0 ? startForce : force));
         }
 
         public void SetKinematic(bool b) {
