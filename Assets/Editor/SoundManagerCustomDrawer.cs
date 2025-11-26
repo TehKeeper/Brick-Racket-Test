@@ -9,7 +9,7 @@ using UnityEditor;
 using UnityEngine;
 #endif
 
-namespace MiniIT.CustomDrawers {
+namespace ArrowheadInteractive.CustomDrawers {
 #if UNITY_EDITOR
     [CustomEditor(typeof(SoundManager))]
     public class SoundManagerCustomDrawer : Editor {
