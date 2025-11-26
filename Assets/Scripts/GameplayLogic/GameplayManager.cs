@@ -63,7 +63,7 @@ namespace MiniIT.GameplayLogic
             }
 
             Instance = this;
-            //DontDestroyOnLoad(gameObject); //assumed that this maanger will only exist on scene
+            //DontDestroyOnLoad(gameObject); //assumed that this manager will only exist on scene
 
             sliderGameObject = inclineSlider.gameObject;
             NewGame();
