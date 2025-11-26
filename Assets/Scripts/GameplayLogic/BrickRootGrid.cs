@@ -1,44 +1,65 @@
 ﻿using System;
 using MiniIT.GameplayLogic;
 using UnityEngine;
+using UnityEngine.Serialization;
 
-namespace GameplayLogic {
-    public class BrickRootGrid : MonoBehaviour {
-        [SerializeField] private BasicBrick _brickPrefab;
+namespace GameplayLogic
+{
+    /// <summary>Instantiates bricks in a pattern </summary>
+    public class BrickRootGrid : MonoBehaviour
+    {
+        [FormerlySerializedAs("_brickPrefab")] [SerializeField]
+        private BasicBrick brickPrefab;
+
+        [Space]
+        [Header("Distance between center of each brick")]
         [SerializeField] private float gridHorizontalDelta = 0.5f;
+
         [SerializeField] private float gridVerticalDelta = 0.25f;
 
+        [Space]
+        [Header("Grid dimensions")]
         [SerializeField] private int gridSizeX = 4;
+
         [SerializeField] private int gridSizeY = 4;
 
         private Transform brickRoot = null;
         private Transform BrickRoot => brickRoot ??= transform;
-        private Vector3 rootPostion;
+        private Vector3 rootPosition;
+
         private bool initialized;
 
-        private void Awake() {
+        private void Awake()
+        {
             brickRoot = transform;
-            rootPostion = BrickRoot.position;
+            rootPosition = BrickRoot.position;
 
             initialized = true;
         }
 
-        public int PlaceBricks(Action onBrickDestroyed) {
-            if (!initialized) {
-                rootPostion = BrickRoot.position;
+        /// <summary>Places bricks in rectangular pattern</summary>
+        /// <param name="onBrickDestroyed">Action if brick is destroyed</param>
+        /// <returns>Amount of bricks instantiated</returns>
+        public int PlaceBricks(Action onBrickDestroyed)
+        {
+            if (!initialized)
+            {
+                rootPosition = BrickRoot.position;
             }
 
             ClearGrid();
 
-            float posX = 0;
+            float posX = 0; //caching those values before iterator lowers memory allocations
             float posY = 0;
-
             BasicBrick brick;
-            for (int x = 0; x < gridSizeX; x++) {
-                for (int y = 0; y < gridSizeY; y++) {
-                    posX = rootPostion.x + (x - (gridSizeX - 1) / 2f) * gridHorizontalDelta;
-                    posY = rootPostion.y + (y - (gridSizeY - 1) / 2f) * gridVerticalDelta;
-                    brick = Instantiate(_brickPrefab, new Vector3(posX, posY, rootPostion.z), Quaternion.identity,
+
+            for (int x = 0; x < gridSizeX; x++)
+            {
+                for (int y = 0; y < gridSizeY; y++)
+                {
+                    posX = rootPosition.x + (x - (gridSizeX - 1) / 2f) * gridHorizontalDelta;
+                    posY = rootPosition.y + (y - (gridSizeY - 1) / 2f) * gridVerticalDelta;
+                    brick = Instantiate(brickPrefab, new Vector3(posX, posY, rootPosition.z), Quaternion.identity,
                         BrickRoot);
 
                     brick.SetOnHit(onBrickDestroyed);
@@ -48,8 +69,11 @@ namespace GameplayLogic {
             return gridSizeX * gridSizeY;
         }
 
-        private void ClearGrid() {
-            foreach (Transform child in BrickRoot) {
+        /// <summary>Destroys all objects in grid if there is any </summary>
+        private void ClearGrid()
+        {
+            foreach (Transform child in BrickRoot)
+            {
                 Destroy(child.gameObject);
             }
         }

@@ -1,100 +1,89 @@
 ﻿using System;
 using Doozy.Runtime.UIManager.Components;
 using GameplayLogic;
-using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
-namespace MiniIT.GameplayLogic {
-    public class GameplayManager : MonoBehaviour {
+namespace MiniIT.GameplayLogic
+{
+    /// <summary>Main manager that controls the game processes</summary>
+    public class GameplayManager : MonoBehaviour
+    {
+        /// <summary>Static link to manager </summary>
         public static GameplayManager Instance { get; private set; }
 
+        [Tooltip("Main ball controller")]
         [SerializeField] private BallController ball;
+
+        [Tooltip("Scene Platform controller")]
         [SerializeField] private PlatformController platform;
+
+        [Tooltip("Slider that allow change of vector during ball first launch")]
         [SerializeField] private UISlider inclineSlider;
+
+        [Tooltip("LineRender that will display ball initial launch vector")]
         [SerializeField] private LineRenderer inclineLine;
+
+        [Tooltip("Bricks spawner")]
         [SerializeField] private BrickRootGrid brickRootGrid;
 
+        [Space]
+        [Tooltip("Separate module for displaying win/lose notice")]
         [SerializeField] private NoticeModule notice;
 
-        private float inclination;
-        private GameObject sliderGameObject;
+
+        private GameObject sliderGameObject = null;
+
+        /// <summary>Used to define victory. If ball count is 0 </summary>
+        private float inclination = 0.5f;
+
+        /// <summary>Flag to display if game is paused. Used to block control of platform</summary>
         private bool isPaused = true;
-        private int currentBrickCount = 0;
-        private int currentBallCount;
+
+        /// <summary>Used to define victory. If brick count is 0 game is won </summary>
+        private int currentBrickCount = 1;
+
+        /// <summary>Used to define loss. If ball count is 0 game is lost </summary>
+        private int currentBallCount = 1;
+
+        /// <summary>Event that occurs if game is lost</summary>
         private static event Action OnGameLost = delegate { Debug.Log("You lose!"); };
+
+        /// <summary>Event that occurs if game is won</summary>
         private static event Action OnGameWon = delegate { Debug.Log("You won!"); };
 
-
+        /// <summary>Event that occurs game paused or unpaused</summary>
         public static event Action<bool> OnPaused;
 
-        private void Awake() {
-            if (Instance != null) {
-                Destroy(gameObject);
+        private void Awake()
+        {
+            if (Instance != null)
+            {
+                Destroy(gameObject); //destroy object if one already exists on scene
                 return;
             }
 
             Instance = this;
-            DontDestroyOnLoad(gameObject);
+            //DontDestroyOnLoad(gameObject); //assumed that this maanger will only exist on scene
 
             sliderGameObject = inclineSlider.gameObject;
             NewGame();
-            
-            OnGameLost += GameLost;
-            OnGameWon += GameWon;
+
+            OnGameLost += notice.ShowGameLost;
+            OnGameWon += notice.ShowGameWon;
         }
 
-        private void GameWon() {
-            notice.Activate("You won!");
-        }
-
-        private void GameLost() {
-            notice.Activate("You lose!");
-        }
-
-        public void NewGame() {
+        /// <summary>Resets playground and starts new game </summary>
+        private void NewGame()
+        {
             notice.Deactivate();
             currentBallCount = 1;
             ResetPlayground();
             currentBrickCount = brickRootGrid.PlaceBricks(BrickDestroyed);
         }
-
-        private void Update() {
-            if (Input.GetKeyDown(KeyCode.Escape)) {
-                ResetPlayground();
-            }
-        }
-
-        /// <summary>Changes inclination of ball during first launch</summary>
-        public void ChangeInclination(float incline) {
-            inclination = incline;
-            Vector3 ballTransformPosition = ball.BallTransform.position;
-            inclineLine.SetPositions(new []{ballTransformPosition, ballTransformPosition + GetDirectionFromIncline(inclination)*2f});
-        }
-
-        /// <summary>Launches ball. Used by incline slider on pointer up </summary>
-        public void LaunchBall() {
-            ball.ApplyForce(GetDirectionFromIncline(inclination));
-            inclineSlider.SetValueWithoutNotify(0.5f);
-            inclination = 0.5f;
-            inclineLine.enabled = false;
-            sliderGameObject.SetActive(false);
-
-            Pause(false);
-        }
-
-        private void Pause(bool b) {
-            isPaused = b;
-            OnPaused?.Invoke(isPaused);
-        }
-
-        private Vector3 GetDirectionFromIncline(float f) {
-            float degrees = Mathf.Lerp(135, 45, f);
-            return new Vector3(Mathf.Cos(Mathf.Deg2Rad * degrees), Mathf.Sin(Mathf.Deg2Rad * degrees),0);
-        }
-
-
-        private void ResetPlayground() {
+        
+        /// <summary>Resets playground to it's default state </summary>
+        private void ResetPlayground()
+        {
             Pause(true);
             sliderGameObject.SetActive(true);
             platform.ResetPosition();
@@ -104,33 +93,87 @@ namespace MiniIT.GameplayLogic {
             ball.Enable(true);
         }
 
-        public static void Subscribe(IPaused observer) {
+        /// <summary>Changes inclination of ball during first launch</summary>
+        public void ChangeInclination(float incline)
+        {
+            inclination = incline;
+            Vector3 ballTransformPosition = ball.BallTransform.position;
+            inclineLine.SetPositions(new[]
+                {ballTransformPosition, ballTransformPosition + GetDirectionFromIncline(inclination) * 2f});
+        }
+
+        /// <summary>Launches ball. Used by incline slider on pointer up </summary>
+        public void LaunchBall()
+        {
+            ball.ApplyForce(GetDirectionFromIncline(inclination));
+            inclineSlider.SetValueWithoutNotify(0.5f);
+            inclination = 0.5f;
+            inclineLine.enabled = false;
+            sliderGameObject.SetActive(false);
+
+            Pause(false);
+        }
+
+        /// <summary>Pausing game </summary>
+        /// <param name="b"></param>
+        private void Pause(bool b)
+        {
+            if (isPaused == b)
+            {
+                return;
+            }
+                
+            isPaused = b;
+            OnPaused?.Invoke(isPaused);
+            //this bit is a two-state Final State Machine
+        }
+
+        /// <summary>Calculates direction vector from inclination value </summary>
+        /// <param name="f">Inclination value from 0 to 1</param>
+        /// <param name="angleDelta">Direction angle deviation from 90 degrees (12-hours clock arrow for reference)</param>
+        /// <returns>Direction vector</returns>
+        private Vector3 GetDirectionFromIncline(float f, float angleDelta = 45)
+        {
+            float degrees = Mathf.Lerp(90+angleDelta, 90-angleDelta, f);
+            return new Vector3(Mathf.Cos(Mathf.Deg2Rad * degrees), Mathf.Sin(Mathf.Deg2Rad * degrees), 0);
+        }
+
+        /// <summary>Subscribing to event on pause state changed </summary>
+        /// <param name="observer"></param>
+        public static void Subscribe(IPausable observer)
+        {
             observer.Pause(Instance == null ? true : Instance.isPaused);
             OnPaused += observer.Pause;
         }
 
-        public static void Unsubscribe(IPaused observer) {
+        /// <summary>Unsubscribing from event on pause state changed. Use on subscriber destruction </summary>
+        /// <param name="observer"></param>
+        public static void Unsubscribe(IPausable observer)
+        {
             OnPaused -= observer.Pause;
         }
 
-        private void BrickDestroyed() {
+        /// <summary>Event that happen on destruction of one of the bricks </summary>
+        private void BrickDestroyed()
+        {
             currentBrickCount--;
-            if (currentBrickCount > 0) {
+            if (currentBrickCount > 0)
+            {
                 return;
             }
-            
+
             OnGameWon?.Invoke();
             Pause(true);
             ball.Enable(false);
         }
 
-        public void RemoveBall(BallController ballController) {
-            
-            
+        public void RemoveBall(BallController ballController)
+        {
             currentBallCount--;
-            if (currentBallCount > 0) {
+            if (currentBallCount > 0)
+            {
                 ballController.DestroyBall();
-                
+
                 return;
             }
 
@@ -140,26 +183,12 @@ namespace MiniIT.GameplayLogic {
             ball.SetKinematic(true);
 
             OnGameLost?.Invoke();
-            
-        }
-    }
-
-    public interface IPaused {
-        public void Pause(bool b);
-    }
-
-    [Serializable]
-    public class NoticeModule  {
-        [SerializeField] private GameObject noticeRoot;
-        [SerializeField] private TMP_Text displayText;
-        
-        public void Activate(string message) {
-            displayText.text = message;
-            noticeRoot.SetActive(true);
         }
 
-        public void Deactivate() {
-            noticeRoot.SetActive(false);
+        private void OnDestroy()
+        {
+            OnGameLost -= notice.ShowGameLost;
+            OnGameWon -= notice.ShowGameWon;
         }
     }
 }

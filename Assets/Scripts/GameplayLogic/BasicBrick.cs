@@ -2,21 +2,31 @@
 using ArrowheadInteractive.Sound;
 using UnityEngine;
 
-namespace MiniIT.GameplayLogic {
-    public class BasicBrick : MonoBehaviour {
-        private Action onHitHandler;
+namespace MiniIT.GameplayLogic
+{
+    /// <summary>Basic behaviour of brick</summary>
+    [RequireComponent(typeof(BoxCollider2D))]
+    public class BasicBrick : MonoBehaviour
+    {
+        /// <summary>Event that invoked when brick hit </summary>
+        private event Action OnHitHandler;
 
-        public void SetOnHit(Action brickDestroyed) {
-            onHitHandler = brickDestroyed;
+        /// <summary>Sets executable code </summary>
+        /// <param name="brickDestroyed"></param>
+        public void SetOnHit(Action brickDestroyed)
+        {
+            OnHitHandler += brickDestroyed;
         }
 
-        private void OnCollisionEnter2D(Collision2D col) {
-            if (col.transform.CompareTag("Ball")) {
-                onHitHandler?.Invoke();
-                onHitHandler = null;
-                
+        private void OnCollisionEnter2D(Collision2D col)
+        {
+            if (col.transform.CompareTag("Ball"))
+            {
+                OnHitHandler?.Invoke();
+                OnHitHandler = null;    //prevents repetitive execution of event
+
                 SoundManager.PlaySound(SysSoundKey.BrickPop);
-                
+
                 Destroy(gameObject);
             }
         }

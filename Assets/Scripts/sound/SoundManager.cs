@@ -1,6 +1,5 @@
 ﻿using UnityEngine;
 
-
 namespace ArrowheadInteractive.Sound {
     public class SoundManager : MonoBehaviour {
         [SerializeField] private SoundStorageScr sysStorage = null;
