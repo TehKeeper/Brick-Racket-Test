@@ -12,6 +12,7 @@ namespace MiniIT.GameplayLogic {
         [SerializeField] private BallController ball;
         [SerializeField] private PlatformController platform;
         [SerializeField] private UISlider inclineSlider;
+        [SerializeField] private LineRenderer inclineLine;
         [SerializeField] private BrickRootGrid brickRootGrid;
 
         [SerializeField] private NoticeModule notice;
@@ -67,6 +68,8 @@ namespace MiniIT.GameplayLogic {
         /// <summary>Changes inclination of ball during first launch</summary>
         public void ChangeInclination(float incline) {
             inclination = incline;
+            Vector3 ballTransformPosition = ball.BallTransform.position;
+            inclineLine.SetPositions(new []{ballTransformPosition, ballTransformPosition + GetDirectionFromIncline(inclination)*2f});
         }
 
         /// <summary>Launches ball. Used by incline slider on pointer up </summary>
@@ -74,6 +77,7 @@ namespace MiniIT.GameplayLogic {
             ball.ApplyForce(GetDirectionFromIncline(inclination));
             inclineSlider.SetValueWithoutNotify(0.5f);
             inclination = 0.5f;
+            inclineLine.enabled = false;
             sliderGameObject.SetActive(false);
 
             Pause(false);
@@ -84,9 +88,9 @@ namespace MiniIT.GameplayLogic {
             OnPaused?.Invoke(isPaused);
         }
 
-        private Vector2 GetDirectionFromIncline(float f) {
+        private Vector3 GetDirectionFromIncline(float f) {
             float degrees = Mathf.Lerp(135, 45, f);
-            return new Vector2(Mathf.Cos(Mathf.Deg2Rad * degrees), Mathf.Sin(Mathf.Deg2Rad * degrees));
+            return new Vector3(Mathf.Cos(Mathf.Deg2Rad * degrees), Mathf.Sin(Mathf.Deg2Rad * degrees),0);
         }
 
 

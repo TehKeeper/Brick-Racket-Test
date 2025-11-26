@@ -4,7 +4,7 @@ using UnityEngine;
 namespace MiniIT.GameplayLogic {
     [RequireComponent(typeof(Rigidbody2D))]
     public class BallController : MonoBehaviour {
-        private Transform BallTransform => ballTransform ??= transform;
+        public Transform BallTransform => ballTransform ??= transform;
         private Transform ballTransform = null;
         private Rigidbody2D rigidBody = null;
         private Rigidbody2D RigidBody => rigidBody ??= GetComponent<Rigidbody2D>();
