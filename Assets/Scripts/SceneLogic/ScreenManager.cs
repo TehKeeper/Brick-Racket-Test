@@ -25,6 +25,12 @@ namespace MiniIT.SceneLogic
                 return;
             }
 
+            if (!VariablesCheckup())
+            {
+                enabled = false;
+                return;
+            }
+
             Instance = this;
             //DontDestroyOnLoad(gameObject); //assumed that this manager will only exist on scene
 
@@ -60,6 +66,19 @@ namespace MiniIT.SceneLogic
         public static void Unsubscribe(ISetBounds subscriber)
         {
             OnWorldBoundsSet -= subscriber.SetWorldBounds;
+        }
+
+        /// <summary> Checks if variables is set in inspector</summary>
+        /// <returns>True is all variables set in inspector, false if not</returns>
+        private bool VariablesCheckup()
+        {
+            if (!mainCamera)
+            {
+                Debug.LogError("Main camera is missing!");
+                return false;
+            }
+
+            return true;
         }
     }
 }

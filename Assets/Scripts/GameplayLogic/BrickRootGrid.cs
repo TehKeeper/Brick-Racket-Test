@@ -31,6 +31,12 @@ namespace GameplayLogic
 
         private void Awake()
         {
+            if (!VariablesCheckup())
+            {
+                enabled = false;
+                return;
+            }
+
             brickRoot = transform;
             rootPosition = BrickRoot.position;
 
@@ -76,6 +82,19 @@ namespace GameplayLogic
             {
                 Destroy(child.gameObject);
             }
+        }
+
+        /// <summary> Checks if variables is set in inspector</summary>
+        /// <returns>True is all variables set in inspector, false if not</returns>
+        private bool VariablesCheckup()
+        {
+            if (!brickPrefab)
+            {
+                Debug.LogError("Brick prefab is missing!");
+                return false;
+            }
+
+            return true;
         }
     }
 }

@@ -62,6 +62,12 @@ namespace MiniIT.GameplayLogic
                 return;
             }
 
+            if (!VariablesCheckup())
+            {
+                enabled = false;
+                return;
+            }
+
             Instance = this;
             //DontDestroyOnLoad(gameObject); //assumed that this manager will only exist on scene
 
@@ -80,7 +86,7 @@ namespace MiniIT.GameplayLogic
             ResetPlayground();
             currentBrickCount = brickRootGrid.PlaceBricks(BrickDestroyed);
         }
-        
+
         /// <summary>Resets playground to it's default state </summary>
         private void ResetPlayground()
         {
@@ -122,7 +128,7 @@ namespace MiniIT.GameplayLogic
             {
                 return;
             }
-                
+
             isPaused = b;
             OnPaused?.Invoke(isPaused);
             //this bit is a two-state Final State Machine
@@ -134,7 +140,7 @@ namespace MiniIT.GameplayLogic
         /// <returns>Direction vector</returns>
         private Vector3 GetDirectionFromIncline(float f, float angleDelta = 45)
         {
-            float degrees = Mathf.Lerp(90+angleDelta, 90-angleDelta, f);
+            float degrees = Mathf.Lerp(90 + angleDelta, 90 - angleDelta, f);
             return new Vector3(Mathf.Cos(Mathf.Deg2Rad * degrees), Mathf.Sin(Mathf.Deg2Rad * degrees), 0);
         }
 
@@ -189,6 +195,43 @@ namespace MiniIT.GameplayLogic
         {
             OnGameLost -= notice.ShowGameLost;
             OnGameWon -= notice.ShowGameWon;
+        }
+
+        /// <summary> Checks if variables is set in inspector</summary>
+        /// <returns>True is all variables set in inspector, false if not</returns>
+        private bool VariablesCheckup()
+        {
+            if (!ball)
+            {
+                Debug.LogError("Ball controller is missing!");
+                return false;
+            }
+
+            if (!platform)
+            {
+                Debug.LogError("Platform controller is missing!");
+                return false;
+            }
+
+            if (!inclineSlider)
+            {
+                Debug.LogError("Incline slider is missing!");
+                return false;
+            }
+
+            if (!inclineLine)
+            {
+                Debug.LogError("Incline line is missing!");
+                return false;
+            }
+
+            if (brickRootGrid)
+            {
+                return true;
+            }
+
+            Debug.LogError("Brick root grid is missing!");
+            return true;
         }
     }
 }
