@@ -1,6 +1,11 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+//This sound manager system was written by me, Teh_Keeper, in another project and was taken from there
+//Since it's my own intellectual property and can be considered as independent package
+//I'd prefer to leave it's code style as it is
+//Feel free to explore ;-)
+
 namespace ArrowheadInteractive.Sound {
     public class SystemSoundPlayer : SoundPlayerBase {
         private readonly List<AudioSource> _sources = new List<AudioSource>();

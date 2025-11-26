@@ -2,6 +2,11 @@
 using System.Text.RegularExpressions;
 using UnityEngine;
 
+//This sound manager system was written by me, Teh_Keeper, in another project and was taken from there
+//Since it's my own intellectual property and can be considered as independent package
+//I'd prefer to leave it's code style as it is
+//Feel free to explore ;-)
+
 namespace ArrowheadInteractive.Sound {
     [CreateAssetMenu(fileName = "Sound_Storage", menuName = "ScriptableObjects/Storage/Sound", order = 1)]
     public class SoundStorageScr : ScriptableObject {
